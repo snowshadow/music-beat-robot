@@ -11,6 +11,8 @@ import traceback
 import numpy as np
 
 from .tracking import Tracker
+from .level import InputLevel
+from . import __version__
 
 
 @dataclass
@@ -21,11 +23,12 @@ class Block:
 
 
 class Analysis:
-    def __init__(self, detector, rate, emit, clock, gain=1.0):
+    def __init__(self, detector, rate, emit, clock, gain=None):
         import soxr
         self.soxr = soxr
         self.detector, self.rate, self.emit, self.clock = detector, rate, emit, clock
         self.gain = gain
+        self.level = InputLevel(rate)
         self.tracker = Tracker()
         self.resampler = None
         self.pending = np.zeros(0, np.float32)
@@ -62,8 +65,12 @@ class Analysis:
         rms = float(np.sqrt(np.mean(raw ** 2)))
         peak = float(np.max(np.abs(raw)))
         db = 20 * np.log10(max(rms, 1e-8))
-        effective_db = db + 20 * np.log10(self.gain)
-        audible = effective_db > -48
+        normalized = self.level.process(raw) if self.gain is None else raw * self.gain
+        actual_gain = self.level.gain if self.gain is None else self.gain
+        effective_db = 20 * np.log10(max(float(np.sqrt(np.mean(normalized ** 2))), 1e-8))
+        # Silence is measured before normalization; a 20 ms trough is not a
+        # reason to veto a beat supported by the preceding model window.
+        audible = db > -60
         reset = self.tracker.audio(audible, now, end)
         if reset:
             self.reset_audio(end)
@@ -72,16 +79,16 @@ class Analysis:
         size = max(1, round(self.rate * .005))
         points = [[block.start + i / self.rate, float(np.min(raw[i:i+size])), float(np.max(raw[i:i+size]))]
                   for i in range(0, len(raw), size)]
-        self.emit({"type": "wave", "points": points, "time": end, "db": round(db, 1), "effective_db": round(effective_db, 1),
+        self.emit({"type": "wave", "points": points, "time": end, "db": round(db, 1), "effective_db": round(effective_db, 1), "gain": round(actual_gain, 1),
                    "peak": peak, "discontinuities": self.discontinuities})
-        # After silence do not run a free-running PF that could invent beats.
+        # After silence do not let the temporal decoder invent beats.
         if self.tracker.state == "waiting":
             self.quiet = True
         else:
             if self.quiet:
                 self.reset_audio(block.start)
                 self.quiet = False
-            audio = self.resampler.resample_chunk(raw * self.gain)
+            audio = self.resampler.resample_chunk(normalized)
             self.pending = np.concatenate((self.pending, audio))
             while len(self.pending) >= self.detector.hop:
                 hop = self.pending[:self.detector.hop]
@@ -89,7 +96,8 @@ class Analysis:
                 found = self.detector.step(hop)
                 self.processed += self.detector.hop
                 beat_time = self.base + self.processed / 22050 - self.detector.feature_lag
-                if found and audible and beat_time >= 0:
+                recent_sound = self.tracker.last_sound is not None and end - self.tracker.last_sound < .2
+                if found and recent_sound and beat_time >= 0:
                     event = self.tracker.beat(beat_time, self.clock())
                     if event:
                         self.emit(event)
@@ -98,7 +106,7 @@ class Analysis:
 
 
 class Session:
-    def __init__(self, device=None, file=None, record=False, duration=None, gain=1.0, log_dir="logs"):
+    def __init__(self, device=None, file=None, record=False, duration=None, gain=None, log_dir="logs"):
         self.device, self.file, self.record, self.duration, self.gain = device, file, record, duration, gain
         self.log_dir = Path(log_dir)
         self.events = queue.Queue(maxsize=2000)
@@ -183,9 +191,10 @@ class Session:
             analyzer = Analysis(detector, rate, emit, clock, self.gain)
             if self.record:
                 recording = sf.SoundFile(str(self.path.with_suffix(".wav")), mode="w", samplerate=rate, channels=1, subtype="PCM_16")
-            emit({"type": "session", "version": "0.1.0", "source": device_name, "sample_rate": rate,
+            emit({"type": "session", "version": __version__, "source": device_name, "sample_rate": rate,
                   "gain": self.gain, "recording": self.record, "log_path": str(self.path.resolve()),
-                  "feature_lag_ms": detector.feature_lag * 1000, "silence_db": -48})
+                  "feature_lag_ms": detector.feature_lag * 1000, "silence_db": -60,
+                  "decoder": "causal_forward", "input_mode": "auto" if self.gain is None else "manual"})
             self.put_ui({"type": "ready", "source": device_name})
             recorded = 0
 

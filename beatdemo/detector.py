@@ -1,4 +1,4 @@
-"""BeatNet CRNN + causal PF, fed one 20 ms hop at a time.
+"""BeatNet CRNN + causal forward decoding, one 20 ms hop at a time.
 
 Reuse the upstream streaming feature window. Timestamp the last feature's
 center, NOT its arrival time. No file-level or future-audio inference.
@@ -8,6 +8,7 @@ import collections.abc
 from pathlib import Path
 
 import numpy as np
+from .level import EnvelopeActivity
 
 
 def legacy_compat():
@@ -27,7 +28,7 @@ class BeatDetector:
     # Four centered STFT frames at positions 0, hop, 2*hop, 3*hop.
     feature_lag = (window_size - 3 * hop) / rate
 
-    def __init__(self, model=1):
+    def __init__(self, model=1, decoder="forward", transition_lambda=100, observation_lambda=24):
         legacy_compat()
         import torch
         import BeatNet
@@ -35,8 +36,13 @@ class BeatDetector:
         from BeatNet.model import BDA
         from BeatNet.particle_filtering_cascade import particle_filter_cascade
         from threadpoolctl import threadpool_limits
+        from madmom.features.beats import DBNBeatTrackingProcessor
 
         self.torch = torch
+        self.decoder = decoder
+        self.make_forward = lambda: DBNBeatTrackingProcessor(fps=50, online=True,
+                                                            transition_lambda=transition_lambda,
+                                                            observation_lambda=observation_lambda)
         torch.set_num_threads(1)
         # These tiny 20 ms matrices are slower with large BLAS thread pools,
         # especially off the main thread. Limit both NumPy and SciPy pools.
@@ -57,13 +63,16 @@ class BeatDetector:
 
     def reset(self):
         self.features = self.make_features()
-        self.pf = self.make_pf()
+        self.pf = self.make_pf() if self.decoder == "pf" else None
+        self.forward = self.make_forward() if self.decoder == "forward" else None
         self.model.hidden = self.torch.zeros(2, 1, 150)
         self.model.cell = self.torch.zeros(2, 1, 150)
         self.window = np.zeros(self.window_size, dtype=np.float32)
         self.frames = 0
+        self.activity = EnvelopeActivity()
 
     def step(self, hop):
+        active = self.activity.update(hop)
         self.window[:-self.hop] = self.window[self.hop:]
         self.window[-self.hop:] = hop
         self.frames += 1
@@ -74,6 +83,10 @@ class BeatDetector:
                 features = self.features.process_audio(self.window).T[-1].copy()
                 x = self.torch.from_numpy(features).unsqueeze(0).unsqueeze(0)
                 pred = self.model.final_pred(self.model(x)[0])[:2].T.numpy()
+        if self.forward is not None:
+            # Beat and downbeat are disjoint softmax classes; both are beats.
+            activation = np.clip(np.sum(pred, axis=1), 1e-6, 1-1e-6)
+            return bool(len(self.forward.process_online(activation, reset=False))) and active
         result = self.pf.process(pred)
         # Upstream forgets to assign np.delete after injecting extra particles.
         # Restore the intended fixed population after weighting/resampling.
@@ -83,4 +96,4 @@ class BeatDetector:
         detected = len(result) > 0
         # Keep only the last event needed by the PF; avoid unbounded path copies.
         self.pf.path = self.pf.path[-1:].copy()
-        return detected
+        return detected and active

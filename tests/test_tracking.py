@@ -47,6 +47,10 @@ def test_missing_beat_and_silence_reset():
     assert t.capture_start == 8
 
 
+def test_out_of_supported_tempo_cannot_be_stable():
+    assert stable_tracker(4).state != "stable"
+
+
 def test_duplicate_or_reversed_beats_are_not_emitted():
     t = stable_tracker()
     count = t.count
@@ -73,3 +77,23 @@ def test_stable_wrong_tempo_is_not_called_accuracy():
     t = stable_tracker(1)
     assert t.state == "stable"
     assert t.bpm == 60  # Half-time can be stable: intentional, not confidence.
+
+
+def test_missing_beats_do_not_display_very_low_bpm():
+    t = Tracker()
+    t.audio(True, 0)
+    for i in range(6):
+        t.beat(i * 4, i * 4 + .1)
+    assert t.bpm is None
+
+
+def test_capture_gap_clears_progress_without_restarting_capture_clock():
+    t = Tracker()
+    t.audio(True, 0)
+    for i in range(5):
+        t.beat(i * .5, i * .5 + .1)
+    assert t.bpm == 120
+    t.tick(3)
+    assert t.bpm is None
+    assert t.progress == 0
+    assert t.capture_start == 0

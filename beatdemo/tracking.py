@@ -34,7 +34,16 @@ class Tracker:
 
     @property
     def bpm(self):
-        return round(60 / median(self.intervals), 1) if len(self.intervals) >= 3 else None
+        # Missing beats must not turn into a plausible-looking 15 BPM value.
+        recent = list(self.intervals)[-4:]
+        if len(recent) < 4:
+            return None
+        period = median(recent)
+        if not 60 / 215 <= period <= 60 / 55:
+            return None
+        if any(abs(v - period) > .1 * period + 1e-9 for v in recent):
+            return None
+        return round(60 / period, 1)
 
     def transition(self, state, now, reason):
         if self.state == state:
@@ -75,6 +84,10 @@ class Tracker:
     def tick(self, now):
         if self.state == "stable" and self.last_emitted is not None and now - self.last_emitted > 1.5 * self.reference:
             self.reset(now, "超过 1.5 个周期未收到新 beat")
+        elif self.state in ("capturing", "recapturing") and self.last_emitted is not None:
+            period = median(self.intervals) if self.intervals else 60 / 55
+            if now - self.last_emitted > min(1.5 * period, 1.5 * 60 / 55):
+                self.clear_timing()
 
     def beat(self, beat_time, emitted_time):
         if self.state == "waiting":
@@ -90,7 +103,7 @@ class Tracker:
             self.intervals.append(interval)
         self.last_beat, self.last_emitted = beat_time, emitted_time
         self.count += 1
-        if self.state != "stable" and self.progress == 8:
+        if self.state != "stable" and self.progress == 8 and self.bpm is not None:
             self.reference = median(self.intervals)
             self.transition("stable", emitted_time, "连续 8 个拍间隔稳定")
         elif self.state == "stable" and self.bad == 0:

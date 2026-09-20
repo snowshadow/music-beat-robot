@@ -194,6 +194,7 @@ class Window(QMainWindow):
                 self.devices.addItem(f"音频设备读取失败：{exc}", None)
         controls.addWidget(self.devices, 1)
         self.gain = QComboBox()
+        self.gain.addItem("自动电平（推荐）", None)
         for value in (1, 2, 4, 8):
             self.gain.addItem(f"检测增益 ×{value}", value)
         controls.addWidget(self.gain)
@@ -218,7 +219,7 @@ class Window(QMainWindow):
         self.capture = QLabel("进入稳态后，此处显示确认时刻与捕捉耗时。")
         self.capture.setStyleSheet(f"color: {MUTED};")
         layout.addWidget(self.capture)
-        self.health = QLabel("请选择 Mac 内置麦克风，系统麦克风模式使用「标准」。")
+        self.health = QLabel("默认自动适配输入电平；请选择内置麦克风，系统麦克风模式使用「标准」。")
         self.health.setWordWrap(True)
         self.health.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         layout.addWidget(self.health)
@@ -291,8 +292,8 @@ class Window(QMainWindow):
             self.state.setText("等待声音")
             self.health.setText(event["source"])
         elif kind == "wave":
-            warning = "输入削波，请调低手机音量" if event["peak"] >= .99 else "输入较小，请靠近手机或提高音量" if event["effective_db"] < -48 else "输入正常"
-            self.health.setText(f"{event['db']:.1f} dBFS  ·  {warning}  ·  音频中断 {event['discontinuities']} 次" + (f"  ·  {self.last_warning}" if self.last_warning else ""))
+            warning = "输入削波，请调低手机音量" if event["peak"] >= .99 else "等待有效声音" if event["db"] < -60 else "正在分析"
+            self.health.setText(f"原始 {event['db']:.1f} → 检测 {event['effective_db']:.1f} dBFS  ·  增益 ×{event['gain']:.1f}  ·  {warning}  ·  音频中断 {event['discontinuities']} 次" + (f"  ·  {self.last_warning}" if self.last_warning else ""))
         elif kind == "beat":
             self.last_flash = time.monotonic()
             self.flash.setStyleSheet(f"color: {COLORS.get(event.get('state'), '#63d9b5')}; font-size: 27px;")
@@ -300,7 +301,7 @@ class Window(QMainWindow):
             state = event["state"]
             self.state.setText(LABELS[state])
             self.state.setStyleSheet(f"font-size: 26px; color: {COLORS[state]};")
-            self.bpm.setText(str(event["bpm"]) if event["bpm"] else "估计中")
+            self.bpm.setText(str(event["bpm"]) if event["bpm"] else "暂不可靠" if event["count"] >= 4 else "估计中")
             self.progress.setText(f"{event['progress']} / 8")
             self.count.setText(str(event["count"]))
             if event["stable_since"] is not None:
