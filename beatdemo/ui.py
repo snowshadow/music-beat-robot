@@ -145,6 +145,8 @@ class Window(QMainWindow):
     def __init__(self, args):
         super().__init__()
         self.args, self.session = args, None
+        from .stage import Stage
+        self.stage = Stage()
         self.last_flash = 0
         self.setWindowTitle(f"Beat Monitor · v{__version__}")
         self.resize(1120, 790)
@@ -205,6 +207,9 @@ class Window(QMainWindow):
         self.button.clicked.connect(self.toggle)
         controls.addWidget(self.button)
         layout.addLayout(controls)
+        self.stage_button = QPushButton("打开舞蹈舞台 ↗")
+        self.stage_button.clicked.connect(self.open_stage)
+        layout.addWidget(self.stage_button)
 
         metrics = QHBoxLayout()
         self.state = self.metric(metrics, "跟踪状态", "等待开始")
@@ -234,6 +239,8 @@ class Window(QMainWindow):
         self.last_warning = ""
         if args.autostart:
             QTimer.singleShot(200, self.toggle)
+        if args.avatar:
+            QTimer.singleShot(300, self.open_stage)
 
     @staticmethod
     def metric(row, label, value):
@@ -246,6 +253,15 @@ class Window(QMainWindow):
         col.addWidget(number)
         row.addLayout(col, 1)
         return number
+
+    def open_stage(self):
+        import webbrowser
+        try:
+            url = self.stage.start()
+            print(f"Avatar stage: {url}", flush=True)
+            webbrowser.open(url)
+        except OSError as exc:
+            self.health.setText(f"舞台打开失败：{exc}；节拍检测仍可继续。")
 
     def toggle(self):
         if self.session and self.session.thread.is_alive():
@@ -261,7 +277,8 @@ class Window(QMainWindow):
         self.last_warning = ""
         self.session = Session(device=self.devices.currentData(), file=self.args.file,
                                record=self.record.isChecked(), duration=self.args.duration,
-                               gain=self.gain.currentData(), log_dir=self.args.log_dir)
+                               gain=self.gain.currentData(), log_dir=self.args.log_dir,
+                               event_sink=self.stage.publish)
         self.health.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         for widget in (self.devices, self.gain, self.record):
             widget.setEnabled(False)
@@ -343,6 +360,7 @@ class Window(QMainWindow):
             self.session.stop()
             event.ignore()
         else:
+            self.stage.close()
             event.accept()
 
 

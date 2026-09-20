@@ -106,7 +106,8 @@ class Analysis:
 
 
 class Session:
-    def __init__(self, device=None, file=None, record=False, duration=None, gain=None, log_dir="logs"):
+    def __init__(self, device=None, file=None, record=False, duration=None, gain=None, log_dir="logs", event_sink=None):
+        self.event_sink = event_sink
         self.device, self.file, self.record, self.duration, self.gain = device, file, record, duration, gain
         self.log_dir = Path(log_dir)
         self.events = queue.Queue(maxsize=2000)
@@ -128,6 +129,8 @@ class Session:
         self.stop_event.set()
 
     def put_ui(self, event):
+        if self.event_sink:
+            self.event_sink(event)
         try:
             self.events.put_nowait(event)
         except queue.Full:
