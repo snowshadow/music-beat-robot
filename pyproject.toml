@@ -11,10 +11,11 @@ dependencies = [
   "sounddevice==0.5.3",
   "soundfile==0.13.1",
   "soxr==0.5.0.post1",
-  "PySide6==6.8.3",
+  "PySide6-Essentials==6.8.3",
   "librosa==0.11.0",
   "madmom==0.16.1",
   "setuptools==70.3.0",
+  "threadpoolctl==3.7.0",
 ]
 
 [tool.uv.extra-build-dependencies]

@@ -1,0 +1,82 @@
+{
+  "date": "2026-09-20",
+  "mode": "causal realtime file replay; synthetic references",
+  "model": 1,
+  "cases": {
+    "90bpm": {
+      "summary": {
+        "type": "summary",
+        "duration_seconds": 20.007,
+        "beats": 24,
+        "state": "recapturing",
+        "discontinuities": 0,
+        "output_lag_p95_ms": 75.21
+      },
+      "score": {
+        "reference_beats": 28,
+        "detected_beats": 24,
+        "matched": 23,
+        "precision": 0.958,
+        "recall": 0.821,
+        "f1": 0.885,
+        "matched_error_median_ms": -10.66
+      },
+      "source_log": "artifacts/drums-90-test/20260920-161402-568977.jsonl",
+      "first_stable": {
+        "type": "state",
+        "state": "stable",
+        "time_ms": 13724.93,
+        "reason": "连续 8 个拍间隔稳定",
+        "capture_seconds": 12.703
+      }
+    },
+    "120bpm-endurance": {
+      "summary": {
+        "type": "summary",
+        "duration_seconds": 300.001,
+        "beats": 583,
+        "state": "stable",
+        "discontinuities": 0,
+        "output_lag_p95_ms": 84.4
+      },
+      "score": {
+        "reference_beats": 598,
+        "detected_beats": 583,
+        "matched": 583,
+        "precision": 1.0,
+        "recall": 0.975,
+        "f1": 0.987,
+        "matched_error_median_ms": -3.99
+      },
+      "source_log": "artifacts/endurance-final/20260920-161323-501485.jsonl",
+      "first_stable": {
+        "type": "state",
+        "state": "stable",
+        "time_ms": 6562.9,
+        "reason": "连续 8 个拍间隔稳定",
+        "capture_seconds": 5.54
+      }
+    },
+    "150bpm": {
+      "summary": {
+        "type": "summary",
+        "duration_seconds": 20.003,
+        "beats": 10,
+        "state": "capturing",
+        "discontinuities": 0,
+        "output_lag_p95_ms": 78.63
+      },
+      "score": {
+        "reference_beats": 47,
+        "detected_beats": 10,
+        "matched": 10,
+        "precision": 1.0,
+        "recall": 0.213,
+        "f1": 0.351,
+        "matched_error_median_ms": -3.99
+      },
+      "source_log": "artifacts/drums-150-test/20260920-161402-576486.jsonl",
+      "first_stable": null
+    }
+  }
+}
