@@ -441,7 +441,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mic-beat-demo"
+name = "music-beat-robot"
 version = "0.3.0"
 source = { virtual = "." }
 dependencies = [

@@ -148,7 +148,7 @@ class Window(QMainWindow):
         from .stage import Stage
         self.stage = Stage()
         self.last_flash = 0
-        self.setWindowTitle(f"Beat Monitor · v{__version__}")
+        self.setWindowTitle(f"Music Beat Robot · v{__version__}")
         self.resize(1120, 790)
         self.setMinimumSize(900, 700)
         self.setStyleSheet("""
@@ -165,7 +165,7 @@ class Window(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(28, 24, 28, 20)
         layout.setSpacing(18)
-        title = QLabel("Beat Monitor")
+        title = QLabel("Music Beat Robot")
         title.setStyleSheet("font-size: 26px; font-weight: 600;")
         row = QHBoxLayout()
         row.addWidget(title)
@@ -366,7 +366,7 @@ class Window(QMainWindow):
 
 def run_ui(args):
     app = QApplication([])
-    app.setApplicationName("Beat Monitor")
+    app.setApplicationName("Music Beat Robot")
     app.setFont(QFont("Arial", 13))
     window = Window(args)
     window.show()

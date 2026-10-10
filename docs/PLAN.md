@@ -1,6 +1,6 @@
 # 麦克风实时 Beat 检测 Demo
 
-状态：用户已确认，作为 v0.1.0 实施基线。实现与验证结果见 README 和 VALIDATION。
+状态：v0.1.0 实施基线。v0.3.0 在不改变本文检测口径的前提下增加了本地舞蹈舞台，见 [AVATAR-v0.3.0.md](AVATAR-v0.3.0.md)。实现与验证结果见 README 和 VALIDATION。
 
 ## 目标与范围
 

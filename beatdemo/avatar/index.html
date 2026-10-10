@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beat Stage · 本地节拍舞台</title>
+<title>Music Beat Robot · 本地节拍舞台</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101721;color:#e5edea;font:15px system-ui,sans-serif;overflow:hidden}
@@ -14,7 +14,7 @@ button{border:1px solid #455865;background:#22323e;color:#d8eee6;padding:10px 16
 footer{position:absolute;bottom:24px;left:40px;right:32px;font-size:11px;color:#91a0ad;display:flex;justify-content:space-between;gap:20px}a{color:#91b9ad}#load{color:#bac6d0;font-size:12px}
 @media(max-width:700px){header{left:20px;top:20px}h1{font-size:25px}header p{display:none}.panel{right:16px;top:auto;bottom:64px;width:210px;padding:16px}.metrics{margin:10px 0}footer{left:20px;font-size:9px}}
 </style>
-<header><div class="eyebrow">BEAT MONITOR / LIVE MOTION</div><h1>让节奏，变成动作。</h1><p>手机外放 → 本机捕捉 → 虚拟形象跟拍<br>只传节拍与状态，不传音频。</p></header>
+<header><div class="eyebrow">MUSIC BEAT ROBOT / LIVE MOTION</div><h1>让节奏，变成动作。</h1><p>手机外放 → 本机捕捉 → 虚拟形象跟拍<br>只传节拍与状态，不传音频。</p></header>
 <aside class="panel"><div class="eyebrow">ROBOT EXPRESSIVE</div><div id="status" role="status">连接检测器…</div><div id="load">加载本地模型…</div><div class="metrics"><div><small>BPM</small><strong id="bpm">—</strong></div><div><small>已收拍点</small><strong id="count">0</strong></div></div><div class="beats"><i></i><i></i><i></i><i></i></div><p id="lag">等待拍点</p><p style="font-size:11px;margin:14px 0">先在检测窗口点击「开始收音」。稳态后舞步锁速；失锁后收回动作。四拍动画循环不代表识别了小节。</p><button id="pause">暂停动作</button></aside>
 <footer><span>LOCAL ONLY · 断连自动收回动作 · 预测动作不计入检测拍点</span><span><a href="/models/README.md">RobotExpressive / CC0</a> · <a href="/vendor/LICENSE-three.txt">Three.js / MIT</a></span></footer>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>

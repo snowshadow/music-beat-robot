@@ -37,10 +37,12 @@
 
 ## 复现
 
+对照使用的麦克风录音 `logs/20260920-165259-467171.wav` 没有放进仓库，下面两条回放命令只在本地仍保留该文件时可以运行。
+
 ```sh
 uv run --locked pytest -q
 uv run --locked python -m scripts.compare_recording logs/20260920-165259-467171.wav
 uv run --locked python -m beatdemo --file logs/20260920-165259-467171.wav
 ```
 
-真实回放日志与截图保存在本机 `artifacts/v020-final/` 和 `artifacts/v0.2.0-final.png`，不提交录音或测试产物到 Git。旧版验证记录和标签保留。
+真实回放日志与截图保存在当时的本机 `artifacts/v020-final/` 和 `artifacts/v0.2.0-final.png`，不提交录音或测试产物到 Git。旧版验证记录和标签保留。

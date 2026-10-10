@@ -1,7 +1,7 @@
 [project]
-name = "mic-beat-demo"
+name = "music-beat-robot"
 version = "0.3.0"
-description = "Local microphone beat tracking and capture-state visualization"
+description = "Local microphone beat tracking that drives a 3D robot"
 requires-python = ">=3.11,<3.12"
 dependencies = [
   "beatnet @ git+https://github.com/mjhydri/BeatNet.git@81cedd4beeb7235262db80969a0c9ce9a48a0ed4",
