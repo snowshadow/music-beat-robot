@@ -85,7 +85,7 @@ v0.2.0 对照过的那段真实麦克风录音没有放进仓库。那里的拍�
 
 ## 许可
 
-本仓库中的程序、测试和文档以 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)（[MITNC-1.0](https://github.com/the-shop/mitnc)）许可发布，见 [LICENSE](LICENSE)。BeatNet、madmom、Three.js 和 RobotExpressive 各自保留原许可，见 [NOTICE.md](NOTICE.md)。
+本仓库中的程序、测试和文档以 [MIT + No Capture (MITNC-1.1)](LICENSE)（[MITNC-1.1](https://github.com/the-shop/mitnc)）许可发布，见 [LICENSE](LICENSE)。BeatNet、madmom、Three.js 和 RobotExpressive 各自保留原许可，见 [NOTICE.md](NOTICE.md)。
 
 madmom 安装包里带有 CC BY-NC-SA 4.0 的模型文件。本项目的检测路径使用 madmom 的在线 DBN 解码代码，不加载那些模型文件。商业产品若要使用 madmom 的模型，需要单独取得授权。
 
